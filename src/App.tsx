@@ -1,6 +1,9 @@
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from './components/Icon';
+import { TimerDock } from './components/Timers';
 import { Toaster, UpdatePrompt } from './components/ui';
+import { TimerRunner } from './lib/timerStore';
+import CookMode from './pages/CookMode';
 import GrillEdit from './pages/GrillEdit';
 import GrillProfiles from './pages/GrillProfiles';
 import Home from './pages/Home';
@@ -24,7 +27,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
 function BottomNav() {
   const { pathname } = useLocation();
   // Edit forms have their own sticky save bar.
-  if (/\/(new|edit)$/.test(pathname) || pathname.startsWith('/grills/')) return null;
+  if (/\/(new|edit|cook)$/.test(pathname) || pathname.startsWith('/grills/')) return null;
   return (
     <nav className="bottomnav" aria-label="ניווט ראשי">
       {NAV.map((n) => (
@@ -46,6 +49,7 @@ export default function App() {
           <Route path="/recipes" element={<RecipeList />} />
           <Route path="/recipe/:id" element={<RecipeView />} />
           <Route path="/recipe/:id/edit" element={<RecipeEdit />} />
+          <Route path="/recipe/:id/cook" element={<CookMode />} />
           <Route path="/new" element={<RecipeEdit />} />
           <Route path="/import" element={<Import />} />
           <Route path="/grill" element={<GrillProfiles />} />
@@ -56,7 +60,9 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Home />} />
         </Routes>
+        <TimerDock />
         <BottomNav />
+        <TimerRunner />
         <UpdatePrompt />
         <Toaster />
       </div>

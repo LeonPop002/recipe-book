@@ -135,6 +135,10 @@ export default function RecipeView() {
           )}
         </div>
 
+        <Link to={`/recipe/${recipe.id}/cook${s !== recipe.servings ? `?s=${s}` : ''}`} className="btn primary full cook-start">
+          <Icon name="flame" size={20} /> התחל לבשל
+        </Link>
+
         {recipeProfile ? (
           <section className="section card">
             <h2>פרופיל גריל</h2>

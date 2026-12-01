@@ -148,3 +148,21 @@ describe('backup with grills', () => {
     expect(await db.profiles.get('orphan')).toBeUndefined();
   });
 });
+
+describe('cook log', () => {
+  beforeEach(ensureSeeded);
+
+  it('addCookLog appends an entry and marks the recipe as cooked now', async () => {
+    const { addCookLog } = await import('../../src/db/repo');
+    const before = (await db.recipes.get('sample-ribeye'))!;
+    expect(before.lastCookedAt).toBeNull();
+    await addCookLog('sample-ribeye', { date: '2026-12-01', rating: 4, result: 'מעולה', nextTime: '' });
+    const after = (await db.recipes.get('sample-ribeye'))!;
+    expect(after.cookLog).toHaveLength(1);
+    expect(after.cookLog[0]).toMatchObject({ date: '2026-12-01', rating: 4, result: 'מעולה' });
+    expect(after.cookLog[0].id).toBeTruthy();
+    expect(after.lastCookedAt).toBeGreaterThan(0);
+    expect(after.updatedAt).toBeGreaterThan(before.updatedAt);
+    await addCookLog('missing', { date: '', rating: null, result: '', nextTime: '' }); // no throw
+  });
+});

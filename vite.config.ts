@@ -38,6 +38,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: 'index.html',
+        // Tapping a timer notification brings the app to the front.
+        importScripts: ['sw-notify.js'],
       },
     }),
   ],

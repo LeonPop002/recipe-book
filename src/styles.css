@@ -1587,6 +1587,303 @@ button.burner {
   margin-bottom: 4px;
 }
 
+
+/* ---------- Cook mode ---------- */
+.cook-start {
+  margin-top: 14px;
+}
+
+.flip {
+  transform: scaleX(-1);
+}
+
+.cook {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: calc(76px + var(--safe-bottom));
+}
+
+.cook-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.cook-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wake {
+  font-size: 0.8rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cook-hint {
+  margin: 4px 16px;
+}
+
+.cook-progress {
+  display: flex;
+  gap: 4px;
+  padding: 10px 16px 0;
+}
+
+.cook-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.cook-progress .past {
+  background: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.cook-progress .on {
+  background: var(--accent);
+}
+
+.cook-body {
+  flex: 1;
+  padding: 16px;
+  touch-action: pan-y; /* horizontal swipes go to the app, vertical ones scroll */
+  user-select: none;
+}
+
+.cook-body input,
+.cook-body textarea {
+  user-select: text;
+}
+
+.cook-step-label {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cook-heading {
+  margin-top: 0;
+}
+
+.cook-step-text {
+  margin: 0 0 18px;
+  font-size: 1.55rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+.cook-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.cook-body .burners {
+  max-width: none;
+  margin-block: 6px;
+}
+
+.cook-timer-btn {
+  margin-top: 18px;
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.1rem;
+}
+
+.cook-timer-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cook-ingredients {
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+
+.cook-nav {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.cook-nav .btn {
+  flex: 1;
+  min-height: 52px;
+}
+
+.cook-finish h2 {
+  margin-top: 0;
+  font-size: 1.6rem;
+}
+
+.cook-finish .btn {
+  margin-top: 8px;
+}
+
+.timer-tray {
+  list-style: none;
+  margin: 8px 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timer {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.timer-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.timer-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.timer-clock {
+  direction: ltr;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-paused .timer-clock {
+  color: var(--muted);
+}
+
+.timer-done {
+  border-color: var(--flame-high);
+  background: color-mix(in srgb, var(--flame-high) 14%, var(--surface));
+  animation: ring 1s ease-in-out infinite alternate;
+}
+
+.timer-done .timer-clock {
+  direction: rtl;
+  color: var(--flame-high);
+  font-size: 1.2rem;
+}
+
+@keyframes ring {
+  to {
+    background: color-mix(in srgb, var(--flame-high) 28%, var(--surface));
+  }
+}
+
+.timer-bar {
+  height: 4px;
+  margin: 4px 0 6px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.timer-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-actions .icon-btn {
+  margin-inline-start: auto;
+}
+
+.timer-dock {
+  position: fixed;
+  inset-inline: 8px;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + 6px);
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+.timer-dock.ringing {
+  border-color: var(--flame-high);
+  animation: ring 1s ease-in-out infinite alternate;
+}
+
+.timer-dock-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+  min-height: 36px;
+}
+
+.timer-dock-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.timer-dock b {
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+
+.app:has(.timer-dock) .content {
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 72px);
+}
+
 /* ---------- Larger screens ---------- */
 @media (min-width: 640px) {
   .tiles {

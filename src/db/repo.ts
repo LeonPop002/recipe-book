@@ -1,7 +1,7 @@
 import { type BackupFile, makeBackup, mergeById, mergeCategories, mergeRecipes } from '../lib/backup';
 import { fitBurners, profilesWithBurners, unlinkProfile } from '../lib/grill';
 import { uid } from '../lib/ids';
-import type { Category, Grill, GrillProfile, Recipe, Settings } from '../lib/types';
+import type { Category, CookLogEntry, Grill, GrillProfile, Recipe, Settings } from '../lib/types';
 import { db } from './db';
 import { DEFAULT_CATEGORIES, DEFAULT_GRILL, DEFAULT_SETTINGS, sampleProfiles, sampleRecipes } from './seed';
 
@@ -75,6 +75,16 @@ export async function deleteRecipe(id: string): Promise<void> {
 
 export async function patchRecipe(id: string, patch: Partial<Recipe>): Promise<void> {
   await db.recipes.update(id, { ...patch, updatedAt: Date.now() });
+}
+
+/** Adds an entry to the recipe's cook log and marks it as cooked now. */
+export async function addCookLog(recipeId: string, entry: Omit<CookLogEntry, 'id'>): Promise<void> {
+  await db.transaction('rw', db.recipes, async () => {
+    const r = await db.recipes.get(recipeId);
+    if (!r) return;
+    const now = Date.now();
+    await db.recipes.put({ ...r, cookLog: [...r.cookLog, { ...entry, id: uid() }], lastCookedAt: now, updatedAt: now });
+  });
 }
 
 /* ---------- Categories ---------- */
