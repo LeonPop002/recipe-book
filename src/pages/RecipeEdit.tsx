@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BurnerEditor } from '../components/Burners';
+import { ProfileLink } from '../components/Grill';
 import { Icon } from '../components/Icon';
 import { DurationInput, NumberInput, QtyInput, Stars, TagInput } from '../components/Inputs';
 import { SortableList } from '../components/SortableList';
 import { Loading, Page, toast } from '../components/ui';
 import { db } from '../db/db';
-import { useCategories, useRecipes, useSettings } from '../db/hooks';
+import { useCategories, useGrills, useProfiles, useRecipes, useSettings } from '../db/hooks';
 import { saveRecipe } from '../db/repo';
 import { suggestCategory } from '../lib/classify';
 import { EQUIPMENT, SOURCE_LABELS } from '../lib/constants';
@@ -24,6 +25,8 @@ export default function RecipeEdit() {
   const categories = useCategories();
   const settings = useSettings();
   const recipes = useRecipes();
+  const profiles = useProfiles();
+  const grills = useGrills();
 
   const [draft, setDraft] = useState<Recipe | null | undefined>(undefined);
   const [pendingTag, setPendingTag] = useState('');
@@ -50,7 +53,7 @@ export default function RecipeEdit() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, location.key]);
 
-  if (draft === undefined || !categories || !settings || !recipes) return <Loading />;
+  if (draft === undefined || !categories || !settings || !recipes || !profiles || !grills) return <Loading />;
   if (draft === null) {
     return (
       <Page title="לא נמצא" back>
@@ -117,6 +120,7 @@ export default function RecipeEdit() {
     else navigate(id ? `/recipe/${id}` : '/');
   };
 
+  const isLinked = (pid: string | null) => !!pid && profiles.some((p) => p.id === pid);
   const total = totalMinutes(draft);
   const units = settings.units;
   const suggestion = draft.categoryId ? null : suggestCategory(draft, categories);
@@ -237,7 +241,20 @@ export default function RecipeEdit() {
         <section className="form-section">
           <h2>חום</h2>
           <NumberInput label="טמפרטורה כללית" suffix="°C" value={draft.tempC} onChange={(tempC) => update({ tempC })} />
-          <BurnerEditor value={draft.burners} onChange={(burners) => update({ burners })} label="מצב מבערים כללי" />
+          <div className="step-extras">
+            <ProfileLink
+              value={draft.grillProfileId}
+              burners={draft.burners}
+              tempC={draft.tempC}
+              profiles={profiles}
+              grills={grills}
+              label="פרופיל גריל"
+              onLink={(grillProfileId, burners) => update({ grillProfileId, burners })}
+            />
+          </div>
+          {!isLinked(draft.grillProfileId) && (
+            <BurnerEditor value={draft.burners} onChange={(burners) => update({ burners })} label="מצב מבערים כללי" />
+          )}
         </section>
 
         {/* ----- times & servings ----- */}
@@ -379,7 +396,19 @@ export default function RecipeEdit() {
                       🌡️ + טמפרטורה
                     </button>
                   )}
-                  <BurnerEditor value={st.burners} onChange={(burners) => updateStep(st.id, { burners })} />
+                  <ProfileLink
+                    value={st.grillProfileId}
+                    burners={st.burners}
+                    tempC={st.tempC}
+                    profiles={profiles}
+                    grills={grills}
+                    label="פרופיל גריל"
+                    selectLabel={`פרופיל גריל לשלב ${idx + 1}`}
+                    onLink={(grillProfileId, burners) => updateStep(st.id, { grillProfileId, burners })}
+                  />
+                  {!isLinked(st.grillProfileId) && (
+                    <BurnerEditor value={st.burners} onChange={(burners) => updateStep(st.id, { burners })} />
+                  )}
                 </div>
               </div>
             )}

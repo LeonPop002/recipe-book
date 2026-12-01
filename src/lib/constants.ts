@@ -1,4 +1,4 @@
-import type { BurnerLevel, EquipmentId, SourceType } from './types';
+import type { BurnerLevel, CookZone, EquipmentId, LidState, SourceType, ThermoSpot } from './types';
 
 export const EQUIPMENT: { id: EquipmentId; label: string; icon: string }[] = [
   { id: 'smoker', label: 'מעשנה', icon: '💨' },
@@ -22,6 +22,13 @@ export const BURNER_LABELS: Record<BurnerLevel, string> = {
 
 /** Weber Spirit 310 – burners from the cook's left to right. */
 export const DEFAULT_BURNER_NAMES = ['שמאל', 'אמצע', 'ימין'];
+
+export const LID_LABELS: Record<LidState, string> = { closed: 'מכסה סגור', open: 'מכסה פתוח' };
+export const THERMO_LABELS: Record<ThermoSpot, string> = { lid: 'מדחום המכסה', grate: 'מדחום על הרשת' };
+export const ZONE_LABELS: Record<CookZone, string> = { direct: 'ישיר', indirect: 'עקיף' };
+
+export const DEFAULT_GRILL_ID = 'weber-spirit-310';
+export const MAX_BURNERS = 6;
 
 export const SOURCE_LABELS: Record<SourceType, string> = {
   chatgpt: 'ChatGPT',

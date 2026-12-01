@@ -1426,13 +1426,175 @@ button.burner {
   font-size: 0.9rem;
 }
 
+/* ---------- Grill profiles ---------- */
+.temp-finder h2 {
+  margin-top: 0;
+}
+
+.temp-finder .num-field input {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.finder-result {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.finder-diff {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.finder-diff b {
+  color: var(--accent);
+}
+
+.finder-more {
+  margin: 10px 0 0;
+  padding-inline-start: 18px;
+  font-size: 0.9rem;
+}
+
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.profile-summary .burners {
+  width: 100%;
+}
+
+.profile-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ps-lg .profile-link {
+  font-size: 1.1rem;
+}
+
+.profile-temp {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.profile-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.profile-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.profile-edit-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-edit-head .link-btn {
+  margin-inline-start: auto;
+}
+
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.profile-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.profile-card-name {
+  flex: 1;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.profile-card-temp {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.grill-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.grill-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.grill-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.burner-name-inputs {
+  direction: ltr; /* left-to-right, like the burners */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 6px;
+}
+
+.burner-name-inputs input {
+  direction: rtl;
+  text-align: center;
+}
+
+.profile-view > .chip {
+  margin-bottom: 4px;
+}
+
 /* ---------- Larger screens ---------- */
 @media (min-width: 640px) {
   .tiles {
     grid-template-columns: repeat(5, 1fr);
   }
 
-  .card-list {
+  .card-list,
+  .profile-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }

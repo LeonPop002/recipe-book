@@ -82,5 +82,41 @@ export interface Settings {
   id: 'app';
   units: string[];
   seeded: boolean;
+  /** Default grill + sample grill profiles were added (stage 3). */
+  grillsSeeded?: boolean;
   lastBackupAt: number | null;
+}
+
+/** A physical grill, e.g. Weber Spirit 310 with 3 burners. */
+export interface Grill {
+  id: string;
+  name: string;
+  /** One name per burner, from the cook's left to right. Its length is the burner count. */
+  burnerNames: string[];
+  order: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type LidState = 'closed' | 'open';
+export type ThermoSpot = 'lid' | 'grate';
+export type CookZone = 'direct' | 'indirect';
+
+/** A burner setting and the temperature it actually gives (stage 3). */
+export interface GrillProfile {
+  id: string;
+  grillId: string;
+  name: string;
+  /** One level per burner of the grill. */
+  burners: BurnerLevel[];
+  lid: LidState;
+  /** Measured temperature, °C. */
+  tempC: number | null;
+  measuredAt: ThermoSpot;
+  zone: CookZone;
+  /** Index of the burner the food sits over, or null for "anywhere". */
+  zoneSide: number | null;
+  notes: string;
+  createdAt: number;
+  updatedAt: number;
 }

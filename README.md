@@ -25,7 +25,7 @@ node scripts/gen-icons.mjs   # יצירת אייקוני PNG מ־public/favicon.
 (ב־Settings → Pages צריך לבחור Source: GitHub Actions).
 
 ## מבנה
-- `src/lib`: לוגיקה טהורה (כמויות, זמנים, חיפוש, גיבוי, מודל)
+- `src/lib`: לוגיקה טהורה (כמויות, זמנים, חיפוש, גיבוי, מודל, פענוח טקסט, סיווג, פרופילי גריל)
 - `src/db`: Dexie, נתוני דוגמה ופעולות על הנתונים
 - `src/components`, `src/pages`: ממשק
 - `tests/unit`, `e2e`: בדיקות

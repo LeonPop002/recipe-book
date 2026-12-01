@@ -1,25 +1,29 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BurnerDisplay } from '../components/Burners';
+import { ProfileSummary } from '../components/Grill';
 import { Icon } from '../components/Icon';
 import { Stars } from '../components/Inputs';
 import { Loading, Page, toast } from '../components/ui';
-import { useCategories, useRecipe } from '../db/hooks';
+import { useCategories, useGrills, useProfiles, useRecipe } from '../db/hooks';
 import { deleteRecipe, patchRecipe } from '../db/repo';
 import { EQUIPMENT, SOURCE_LABELS } from '../lib/constants';
 import { safeUrl } from '../lib/model';
 import { formatQuantity, scaleQuantity } from '../lib/quantity';
 import { formatDuration, totalMinutes } from '../lib/time';
+import type { Step } from '../lib/types';
 
 export default function RecipeView() {
   const { id } = useParams();
   const recipe = useRecipe(id);
   const categories = useCategories();
+  const profiles = useProfiles();
+  const grills = useGrills();
   const navigate = useNavigate();
   const [servings, setServings] = useState<number | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
 
-  if (recipe === undefined || !categories) return <Loading />;
+  if (recipe === undefined || !categories || !profiles || !grills) return <Loading />;
   if (recipe === null) {
     return (
       <Page title="לא נמצא" back>
@@ -32,6 +36,15 @@ export default function RecipeView() {
   }
 
   const category = categories.find((c) => c.id === recipe.categoryId);
+  const profileOf = (pid: string | null) => (pid ? profiles.find((p) => p.id === pid) : undefined);
+  const grillOf = (gid: string) => grills.find((g) => g.id === gid);
+  const recipeProfile = profileOf(recipe.grillProfileId);
+  /** A step's linked profile, or its own burner setting. A link to a deleted profile falls back to the burners. */
+  const stepHeat = (st: Step) => {
+    const p = profileOf(st.grillProfileId);
+    if (p) return <ProfileSummary profile={p} grill={grillOf(p.grillId)} size="sm" />;
+    return st.burners ? <BurnerDisplay burners={st.burners} size="sm" /> : null;
+  };
   const s = servings ?? recipe.servings;
   const total = totalMinutes(recipe);
   const link = recipe.source.type === 'link' ? safeUrl(recipe.source.value) : null;
@@ -122,11 +135,18 @@ export default function RecipeView() {
           )}
         </div>
 
-        {recipe.burners && (
+        {recipeProfile ? (
           <section className="section card">
-            <h2>מצב מבערים</h2>
-            <BurnerDisplay burners={recipe.burners} size="lg" />
+            <h2>פרופיל גריל</h2>
+            <ProfileSummary profile={recipeProfile} grill={grillOf(recipeProfile.grillId)} size="lg" showGrill={grills.length > 1} />
           </section>
+        ) : (
+          recipe.burners && (
+            <section className="section card">
+              <h2>מצב מבערים</h2>
+              <BurnerDisplay burners={recipe.burners} size="lg" />
+            </section>
+          )
         )}
 
         <section className="section">
@@ -202,7 +222,7 @@ export default function RecipeView() {
                         )}
                       </div>
                     )}
-                    {st.burners && <BurnerDisplay burners={st.burners} size="sm" />}
+                    {stepHeat(st)}
                   </div>
                 </li>
               ))}

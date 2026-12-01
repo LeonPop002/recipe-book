@@ -1,6 +1,7 @@
-import { DEFAULT_UNITS } from '../lib/constants';
+import { DEFAULT_BURNER_NAMES, DEFAULT_GRILL_ID, DEFAULT_UNITS } from '../lib/constants';
+import { newGrill, newProfile } from '../lib/grill';
 import { newGroup, newIngredient, newRecipe, newStep } from '../lib/model';
-import type { Category, Ingredient, Recipe, Settings } from '../lib/types';
+import type { Category, Grill, GrillProfile, Ingredient, Recipe, Settings } from '../lib/types';
 
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'smoker', name: 'מעשנה', icon: '💨', order: 0, keywords: ['מעשנה', 'עישון', 'מעושן', 'brisket', 'בריסקט', 'pulled', 'אסאדו', 'צלעות', 'ribs', 'שבבי עץ', 'low and slow'] },
@@ -15,6 +16,60 @@ export const DEFAULT_CATEGORIES: Category[] = [
 ];
 
 export const DEFAULT_SETTINGS: Settings = { id: 'app', units: DEFAULT_UNITS, seeded: false, lastBackupAt: null };
+
+export const DEFAULT_GRILL: Grill = newGrill({
+  id: DEFAULT_GRILL_ID,
+  name: 'Weber Spirit 310',
+  burnerNames: [...DEFAULT_BURNER_NAMES],
+  order: 0,
+  createdAt: 0,
+  updatedAt: 0,
+});
+
+export const SAMPLE_PROFILE_IDS = {
+  lowSmoke: 'profile-low-smoke',
+  indirectMedium: 'profile-indirect-medium',
+  directHigh: 'profile-direct-high',
+} as const;
+
+export function sampleProfiles(): GrillProfile[] {
+  const p = (x: Partial<GrillProfile>) => newProfile(DEFAULT_GRILL, { createdAt: 0, updatedAt: 0, ...x });
+  return [
+    p({
+      id: SAMPLE_PROFILE_IDS.lowSmoke,
+      name: 'עישון נמוך – עקיף',
+      burners: ['low', 'off', 'off'],
+      lid: 'closed',
+      tempC: 110,
+      measuredAt: 'lid',
+      zone: 'indirect',
+      zoneSide: 2,
+      notes: 'מגש שבבים מעל המבער השמאלי. ברוח חזקה הטמפרטורה יורדת ב־10–15 מעלות.',
+    }),
+    p({
+      id: SAMPLE_PROFILE_IDS.indirectMedium,
+      name: 'צלייה עקיפה בינונית',
+      burners: ['medium', 'off', 'medium'],
+      lid: 'closed',
+      tempC: 180,
+      measuredAt: 'grate',
+      zone: 'indirect',
+      zoneSide: 1,
+      notes: 'מתאים לעוף שלם, כנפיים וצלעות בגמר. מדחום על הרשת במרכז.',
+    }),
+    p({
+      id: SAMPLE_PROFILE_IDS.directHigh,
+      name: 'חום מרבי – צריבה ופיצה',
+      burners: ['high', 'high', 'high'],
+      lid: 'closed',
+      tempC: 290,
+      measuredAt: 'lid',
+      zone: 'direct',
+      zoneSide: null,
+      notes: 'לחמם 15 דקות עם מכסה סגור. עם אבן פיצה – 20–30 דקות.',
+    }),
+  ];
+}
 
 const ing = (qty: number | null, unit: string, name: string, note = ''): Ingredient => newIngredient({ qty, unit, name, note });
 
@@ -31,7 +86,7 @@ export function sampleRecipes(now = Date.now()): Recipe[] {
       tags: ['בקר', 'ארוחת שישי', 'low & slow'],
       equipment: ['gas-grill', 'smoker'],
       tempC: 110,
-      burners: ['low', 'off', 'off'],
+      grillProfileId: SAMPLE_PROFILE_IDS.lowSmoke,
       prepMin: 30,
       cookMin: 480,
       restMin: 60,
@@ -44,7 +99,7 @@ export function sampleRecipes(now = Date.now()): Recipe[] {
       steps: [
         newStep({ text: 'לשפשף את הבשר בתערובת ולהשאיר בצד בזמן שהגריל מתחמם.' }),
         newStep({ text: 'למלא את מגש העישון בשבבים ולשים אותו מעל המבער השמאלי. לחמם את הגריל עם מכסה סגור.', burners: ['high', 'off', 'off'], timerMin: 15 }),
-        newStep({ text: 'כשיש עשן, להנמיך את המבער ולהעביר את הבשר לצד העקיף (ימין), שומן למעלה. לעשן עם מכסה סגור.', burners: ['low', 'off', 'off'], tempC: 110, timerMin: 240 }),
+        newStep({ text: 'כשיש עשן, להנמיך את המבער ולהעביר את הבשר לצד העקיף (ימין), שומן למעלה. לעשן עם מכסה סגור.', grillProfileId: SAMPLE_PROFILE_IDS.lowSmoke, tempC: 110, timerMin: 240 }),
         newStep({ text: 'לעטוף בנייר אפייה (נייר קצבים) ולהמשיך עד שהבשר רך כמו חמאה, בערך 95°C בפנים.', tempC: 110, timerMin: 240 }),
         newStep({ text: 'להוציא, לעטוף במגבת ולהניח בצידנית למנוחה. לפרוס נגד הסיבים.', timerMin: 60 }),
       ],
@@ -130,7 +185,7 @@ export function sampleRecipes(now = Date.now()): Recipe[] {
       tags: ['פיצה', 'צמחוני', 'ארוחת שישי'],
       equipment: ['gas-grill'],
       tempC: 300,
-      burners: ['high', 'high', 'high'],
+      grillProfileId: SAMPLE_PROFILE_IDS.directHigh,
       prepMin: 30,
       cookMin: 20,
       servings: 4,
@@ -148,7 +203,7 @@ export function sampleRecipes(now = Date.now()): Recipe[] {
         newStep({ text: 'לערבב קמח, שמרים ומים, להוסיף מלח וללוש עד לבצק חלק.', timerMin: 10 }),
         newStep({ text: 'לחלק ל־4 כדורים ולהתפיח במקרר בקופסה סגורה.', timerMin: 1440 }),
         newStep({ text: 'להוציא את הכדורים מהמקרר שעתיים לפני האפייה.', timerMin: 120 }),
-        newStep({ text: 'לשים אבן פיצה על הרשת ולחמם את הגריל עם מכסה סגור.', burners: ['high', 'high', 'high'], tempC: 300, timerMin: 30 }),
+        newStep({ text: 'לשים אבן פיצה על הרשת ולחמם את הגריל עם מכסה סגור.', grillProfileId: SAMPLE_PROFILE_IDS.directHigh, tempC: 300, timerMin: 30 }),
         newStep({ text: 'לפתוח בצק, למרוח רוטב, לפזר מוצרלה ולהחליק על האבן. לאפות עם מכסה סגור, לסובב באמצע.', burners: ['high', 'medium', 'high'], tempC: 300, timerMin: 4 }),
         newStep({ text: 'להוציא, להוסיף בזיליקום ושמן זית.' }),
       ],

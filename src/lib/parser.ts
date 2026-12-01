@@ -1,9 +1,11 @@
 import { suggestCategory } from './classify';
+import { BURNER_LABELS, DEFAULT_BURNER_NAMES } from './constants';
+import { findProfileByName } from './grill';
 import { newGroup, newIngredient, newRecipe, newStep } from './model';
 import { parseQuantity } from './quantity';
 import { normalize } from './search';
 import { parseDuration } from './time';
-import type { BurnerLevel, Category, EquipmentId, Ingredient, IngredientGroup, Recipe, SourceType, Step } from './types';
+import type { BurnerLevel, Category, EquipmentId, GrillProfile, Ingredient, IngredientGroup, Recipe, SourceType, Step } from './types';
 import { lookupUnit, unifyQuotes } from './units';
 
 /* ============================================================
@@ -185,7 +187,7 @@ function sectionOf(line: string): { mode: Mode; group: string; rest: string } | 
   return null;
 }
 
-type Field = 'name' | 'category' | 'tags' | 'equipment' | 'temp' | 'burners' | 'prep' | 'cook' | 'rest' | 'total' | 'servings' | 'source';
+type Field = 'name' | 'category' | 'tags' | 'equipment' | 'temp' | 'burners' | 'profile' | 'prep' | 'cook' | 'rest' | 'total' | 'servings' | 'source';
 
 const FIELDS: [RegExp, Field][] = [
   [/^(שם|שם המתכון|name|title)$/, 'name'],
@@ -194,6 +196,7 @@ const FIELDS: [RegExp, Field][] = [
   [/^(ציוד|כלי|equipment)$/, 'equipment'],
   [/^(טמפרטורה|טמפרטורה כללית|טמפרטורת \S+|טמפ'|temp|temperature)$/, 'temp'],
   [/^(מבערים|מצב מבערים|burners)$/, 'burners'],
+  [/^(פרופיל|פרופיל גריל|grill profile|profile)$/, 'profile'],
   [/^(זמן הכנה|זמן ההכנה|prep|prep time)$/, 'prep'],
   [/^(זמן בישול|זמן הבישול|זמן אפייה|זמן אפיה|זמן צלייה|זמן עישון|cook|cook time|cooking time|bake time)$/, 'cook'],
   [/^(זמן מנוחה|מנוחה|rest|rest time|resting time)$/, 'rest'],
@@ -212,25 +215,27 @@ function fieldOf(line: string): { field: Field; value: string } | null {
 
 const CHAT_PREAMBLE = /^(בטח|הנה|בשמחה|כמובן|בוודאי|אין בעיה|sure|here(?:'s| is)|of course|certainly)(?!\p{L})/iu;
 
-const STEP_TAG_RE = /\[\s*(מבערים|טיימר|טמפרטורה|טמפ'|burners|timer|temp(?:erature)?)\s*:\s*([^\]]+)\]/giu;
+const STEP_TAG_RE = /\[\s*(מבערים|טיימר|טמפרטורה|טמפ'|פרופיל|burners|timer|temp(?:erature)?|profile)\s*:\s*([^\]]+)\]/giu;
 const STEP_TEMP_RE = /(\d{2,3})\s*(?:°\s*[CF]?|מעלות)(?!\s*(?:בפנים|פנימית|במרכז))/iu;
 const STEP_DURATION_RE =
   /(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(?:דקות|דקה|דק'|שעות|שעה|minutes?|mins?|hours?|hrs?)(?:\s*וחצי)?|שעתיים|חצי שעה|רבע שעה|שעה וחצי)/iu;
 
-function parseStep(raw: string): { step: Step; tagged: boolean } {
+function parseStep(raw: string): { step: Step; tagged: boolean; profileName: string } {
   let text = unifyQuotes(stripMarkdown(raw));
   const step = newStep();
   let tagged = false;
+  let profileName = '';
   text = text.replace(STEP_TAG_RE, (_, key: string, value: string) => {
     tagged = true;
     const k = key.toLowerCase();
-    if (k === 'מבערים' || k === 'burners') step.burners = parseBurners(value);
+    if (k === 'פרופיל' || k === 'profile') profileName = value.trim();
+    else if (k === 'מבערים' || k === 'burners') step.burners = parseBurners(value);
     else if (k === 'טיימר' || k === 'timer') step.timerMin = parseDuration(value);
     else step.tempC = parseTemperature(value);
     return ' ';
   });
   step.text = text.replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
-  return { step, tagged };
+  return { step, tagged, profileName };
 }
 
 /** Fills timer/temperature from the step's own words ("לצלות 4 דקות ב־250 מעלות"). Used when the text has no [tags]. */
@@ -261,6 +266,8 @@ export interface ParseContext {
   units?: string[];
   /** Used when the text has no "מקור:" line. */
   defaultSource?: SourceType;
+  /** Grill profiles, for "פרופיל: …" lines and [פרופיל: …] step tags. */
+  profiles?: GrillProfile[];
 }
 
 export interface ParseResult {
@@ -287,6 +294,8 @@ export function parseRecipeText(input: string, ctx: ParseContext): ParseResult {
   let stepsNumbered = false;
   let totalMin: number | null = null;
   let categoryText = '';
+  let profileText = '';
+  const stepProfiles: [Step, string][] = [];
 
   const addIngredient = (ing: Ingredient) => {
     if (!ing.name && ing.qty == null) return;
@@ -313,8 +322,9 @@ export function parseRecipeText(input: string, ctx: ParseContext): ParseResult {
       last.text = `${last.text} ${stripMarkdown(content)}`.trim();
       return;
     }
-    const { step, tagged } = parseStep(content);
+    const { step, tagged, profileName } = parseStep(content);
     if (tagged) anyTagged = true;
+    if (profileName) stepProfiles.push([step, profileName]);
     if (step.text || tagged) steps.push(step);
   };
 
@@ -352,6 +362,9 @@ export function parseRecipeText(input: string, ctx: ParseContext): ParseResult {
           break;
         case 'burners':
           recipe.burners = parseBurners(v);
+          break;
+        case 'profile':
+          profileText = v;
           break;
         case 'prep':
           recipe.prepMin = parseDuration(v);
@@ -448,6 +461,19 @@ export function parseRecipeText(input: string, ctx: ParseContext): ParseResult {
     }
   }
 
+  // Grill profiles: a link replaces the burners written in the text (the profile is the source of truth).
+  const missingProfiles = new Set<string>();
+  const linkProfile = (target: Recipe | Step, name: string) => {
+    const p = findProfileByName(name, ctx.profiles ?? []);
+    if (p) {
+      target.grillProfileId = p.id;
+      target.burners = null;
+    } else missingProfiles.add(name);
+  };
+  if (profileText) linkProfile(recipe, profileText);
+  for (const [step, name] of stepProfiles) linkProfile(step, name);
+  for (const name of missingProfiles) warnings.push(`פרופיל הגריל "${name}" לא קיים אצלך.`);
+
   if (!recipe.name) warnings.push('לא נמצא שם למתכון.');
   if (recipe.ingredientGroups.length === 0) warnings.push('לא זוהו מצרכים.');
   if (recipe.steps.length === 0) warnings.push('לא זוהו שלבים.');
@@ -494,3 +520,20 @@ ${IMPORT_TEMPLATE}
 - מבערים (גריל גז עם 3 מבערים): שמאל/אמצע/ימין = כבוי/נמוך/בינוני/גבוה.
 - בכל שלב אפשר להוסיף [טיימר: ...], [טמפרטורה: ...], [מבערים: ...].
 - מצרכים: כמות, יחידה, שם. הערה אחרי פסיק. אפשר לחלק לקבוצות עם ###.`;
+
+const burnersText = (burners: BurnerLevel[]) =>
+  burners.map((l, i) => `${DEFAULT_BURNER_NAMES[i] ?? i + 1}=${BURNER_LABELS[l]}`).join(', ');
+
+/**
+ * The prompt to copy into a chat. With the user's grill profiles, the AI is asked to use them by name
+ * ([פרופיל: …]) where one fits, so imported steps come back linked.
+ */
+export function buildAiPrompt(profiles: GrillProfile[] = []): string {
+  const list = profiles.filter((p) => p.tempC != null);
+  if (!list.length) return AI_PROMPT;
+  const lines = list.map((p) => `  - ${p.name}: ${p.tempC}°C, ${burnersText(p.burners)}`);
+  return `${AI_PROMPT}
+- פרופילי הגריל שלי (טמפרטורה שנמדדה ומצב מבערים):
+${lines.join('\n')}
+  כששלב מתאים לאחד מהם, הוסף לשלב [פרופיל: שם הפרופיל] במקום [מבערים: ...]. אפשר גם שורה "פרופיל: ..." בראש המתכון.`;
+}

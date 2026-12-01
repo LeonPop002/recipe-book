@@ -174,7 +174,7 @@ export function cleanRecipe(r: Recipe): Recipe {
     .filter((g) => g.items.length > 0 || g.title);
   const steps = r.steps
     .map((s) => ({ ...s, text: s.text.trim() }))
-    .filter((s) => s.text || s.timerMin != null || s.tempC != null || s.burners);
+    .filter((s) => s.text || s.timerMin != null || s.tempC != null || s.burners || s.grillProfileId);
   return {
     ...r,
     name: r.name.trim(),

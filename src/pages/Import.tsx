@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Loading, Page, toast } from '../components/ui';
-import { useCategories, useSettings } from '../db/hooks';
-import { AI_PROMPT, IMPORT_TEMPLATE, type ParseResult, parseRecipeText } from '../lib/parser';
+import { useCategories, useProfiles, useSettings } from '../db/hooks';
+import { buildAiPrompt, IMPORT_TEMPLATE, type ParseResult, parseRecipeText } from '../lib/parser';
 import type { SourceType } from '../lib/types';
 
 const TEXT_KEY = 'import-text';
@@ -21,6 +21,7 @@ const SOURCES: { id: SourceType; label: string }[] = [
 export default function Import() {
   const categories = useCategories();
   const settings = useSettings();
+  const profiles = useProfiles();
   const navigate = useNavigate();
   const [text, setText] = useState(() => {
     const shared = sessionStorage.getItem(SHARED_KEY);
@@ -36,7 +37,7 @@ export default function Import() {
     sessionStorage.setItem(TEXT_KEY, text);
   }, [text]);
 
-  if (!categories || !settings) return <Loading />;
+  if (!categories || !settings || !profiles) return <Loading />;
 
   const canReadClipboard = typeof navigator.clipboard?.readText === 'function';
   const onPaste = async () => {
@@ -51,7 +52,7 @@ export default function Import() {
 
   const onCopyPrompt = async () => {
     try {
-      await navigator.clipboard.writeText(AI_PROMPT);
+      await navigator.clipboard.writeText(buildAiPrompt(profiles));
       toast('ההנחיה הועתקה – הדביקו אותה בצ׳אט');
     } catch {
       toast('לא הצלחתי להעתיק');
@@ -60,7 +61,7 @@ export default function Import() {
 
   const onParse = () => {
     if (!text.trim()) return toast('צריך להדביק טקסט של מתכון');
-    const res = parseRecipeText(text, { categories, units: settings.units, defaultSource: source });
+    const res = parseRecipeText(text, { categories, units: settings.units, defaultSource: source, profiles });
     const state: ImportState = { draft: res.recipe, warnings: res.warnings, autoCategory: res.autoCategory };
     sessionStorage.removeItem(TEXT_KEY);
     navigate('/new', { state });
@@ -121,7 +122,7 @@ export default function Import() {
       <section className="section card">
         <h2>איך לבקש מתכון מה־AI</h2>
         <p className="muted small">
-          מעתיקים את ההנחיה, מדביקים אותה בצ׳אט אחרי הבקשה ("תן לי מתכון לבריסקט"), ומקבלים מתכון בפורמט שהאפליקציה מבינה במלואו, כולל טיימרים, טמפרטורות ומבערים. גם טקסט חופשי עובד, רק פחות מדויק.
+          מעתיקים את ההנחיה, מדביקים אותה בצ׳אט אחרי הבקשה ("תן לי מתכון לבריסקט"), ומקבלים מתכון בפורמט שהאפליקציה מבינה במלואו, כולל טיימרים, טמפרטורות ומבערים. ההנחיה כוללת גם את פרופילי הגריל שלכם, כדי שה־AI יקשר אליהם שלבים מתאימים. גם טקסט חופשי עובד, רק פחות מדויק.
         </p>
         <button type="button" className="btn small" onClick={onCopyPrompt}>
           <Icon name="copy" size={16} /> העתקת ההנחיה
