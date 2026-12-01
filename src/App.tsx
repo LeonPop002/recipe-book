@@ -2,6 +2,7 @@ import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-do
 import { Icon, type IconName } from './components/Icon';
 import { Toaster, UpdatePrompt } from './components/ui';
 import Home from './pages/Home';
+import Import from './pages/Import';
 import RecipeEdit from './pages/RecipeEdit';
 import RecipeList from './pages/RecipeList';
 import RecipeView from './pages/RecipeView';
@@ -11,6 +12,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'בית', icon: 'home', end: true },
   { to: '/recipes', label: 'מתכונים', icon: 'list' },
   { to: '/new', label: 'חדש', icon: 'plus' },
+  { to: '/import', label: 'ייבוא', icon: 'clipboard' },
   { to: '/settings', label: 'הגדרות', icon: 'settings' },
 ];
 
@@ -40,6 +42,7 @@ export default function App() {
           <Route path="/recipe/:id" element={<RecipeView />} />
           <Route path="/recipe/:id/edit" element={<RecipeEdit />} />
           <Route path="/new" element={<RecipeEdit />} />
+          <Route path="/import" element={<Import />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Home />} />
         </Routes>

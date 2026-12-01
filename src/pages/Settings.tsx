@@ -42,6 +42,49 @@ function CategoryRow({ cat, count, first, last }: { cat: Category; count: number
   );
 }
 
+function KeywordEditor({ cat }: { cat: Category }) {
+  const [kw, setKw] = useState('');
+  const add = () => {
+    const words = kw.split(/[,،]/).map((w) => w.trim()).filter((w) => w && !cat.keywords.includes(w));
+    if (words.length) updateCategory(cat.id, { keywords: [...cat.keywords, ...words] });
+    setKw('');
+  };
+  return (
+    <details className="kw-cat">
+      <summary>
+        <span aria-hidden="true">{cat.icon}</span> {cat.name}
+        <span className="muted">{cat.keywords.length} מילים</span>
+      </summary>
+      <div className="chips">
+        {cat.keywords.map((k) => (
+          <span key={k} className="chip">
+            {k}
+            <button
+              type="button"
+              aria-label={`הסרת מילת המפתח ${k}`}
+              onClick={() => updateCategory(cat.id, { keywords: cat.keywords.filter((x) => x !== k) })}
+            >
+              <Icon name="x" size={14} />
+            </button>
+          </span>
+        ))}
+      </div>
+      <div className="add-row">
+        <input
+          aria-label={`מילת מפתח חדשה ל${cat.name}`}
+          placeholder="מילת מפתח חדשה"
+          value={kw}
+          onChange={(e) => setKw(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && add()}
+        />
+        <button type="button" className="btn small" aria-label={`הוספת מילת מפתח ל${cat.name}`} onClick={add}>
+          <Icon name="plus" size={16} />
+        </button>
+      </div>
+    </details>
+  );
+}
+
 export default function Settings() {
   const categories = useCategories();
   const recipes = useRecipes();
@@ -189,6 +232,16 @@ export default function Settings() {
             <Icon name="plus" size={16} /> הוספה
           </button>
         </div>
+      </section>
+
+      <section className="section card">
+        <h2>סיווג אוטומטי</h2>
+        <p className="muted small">
+          כשיוצרים או מייבאים מתכון, האפליקציה מציעה קטגוריה לפי מילות המפתח שמופיעות בשם, בתגיות, בציוד ובמצרכים. גם שם הקטגוריה עצמו נחשב מילת מפתח.
+        </p>
+        {categories.map((c) => (
+          <KeywordEditor key={c.id} cat={c} />
+        ))}
       </section>
 
       <section className="section card">

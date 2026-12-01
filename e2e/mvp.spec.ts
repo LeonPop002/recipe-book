@@ -20,7 +20,7 @@ test('home: RTL Hebrew layout with sample data, fits a 375px screen', async ({ p
   await expect(page.getByRole('link', { name: /בריסקט מעושן/ }).first()).toBeVisible();
   await noHorizontalOverflow(page);
 
-  for (const path of ['/#/recipes', '/#/recipe/sample-pizza', '/#/recipe/sample-brisket/edit', '/#/new', '/#/settings']) {
+  for (const path of ['/#/recipes', '/#/recipe/sample-pizza', '/#/recipe/sample-brisket/edit', '/#/new', '/#/settings', '/#/import']) {
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
     await noHorizontalOverflow(page);

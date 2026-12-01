@@ -1229,6 +1229,97 @@ button.burner {
   max-width: 260px;
 }
 
+.notice {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.95rem;
+}
+
+.warnings {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+
+.import-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px dashed var(--border);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 4px;
+}
+
+.chip-btn.suggest {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.import-text {
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 220px;
+}
+
+.format-details {
+  margin-top: 10px;
+}
+
+.format-details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+
+.format-details pre {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow-x: auto;
+}
+
+.kw-cat {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 0;
+}
+
+.kw-cat summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.kw-cat summary .muted {
+  font-weight: 400;
+  font-size: 0.8rem;
+  margin-inline-start: auto;
+}
+
+.kw-cat .chips {
+  margin-top: 6px;
+}
+
 /* ---------- Settings ---------- */
 .cat-list {
   list-style: none;

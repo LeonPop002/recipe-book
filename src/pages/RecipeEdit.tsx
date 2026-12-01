@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BurnerEditor } from '../components/Burners';
 import { Icon } from '../components/Icon';
 import { DurationInput, NumberInput, QtyInput, Stars, TagInput } from '../components/Inputs';
@@ -8,7 +8,9 @@ import { Loading, Page, toast } from '../components/ui';
 import { db } from '../db/db';
 import { useCategories, useRecipes, useSettings } from '../db/hooks';
 import { saveRecipe } from '../db/repo';
+import { suggestCategory } from '../lib/classify';
 import { EQUIPMENT, SOURCE_LABELS } from '../lib/constants';
+import type { ImportState } from './Import';
 import { blankRecipeDraft, cleanRecipe, newGroup, newIngredient, newStep } from '../lib/model';
 import { allTags } from '../lib/search';
 import { formatDuration, totalMinutes } from '../lib/time';
@@ -17,6 +19,8 @@ import type { Ingredient, IngredientGroup, Recipe, SourceType, Step } from '../l
 export default function RecipeEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const imported = (!id && (location.state as ImportState | null)) || null;
   const categories = useCategories();
   const settings = useSettings();
   const recipes = useRecipes();
@@ -31,17 +35,20 @@ export default function RecipeEdit() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const r = id ? await db.recipes.get(id) : blankRecipeDraft();
+      const r = id ? await db.recipes.get(id) : (imported?.draft ?? blankRecipeDraft());
       if (!alive) return;
       const d = r ? structuredClone(r) : null;
       if (d && d.ingredientGroups.length === 0) d.ingredientGroups = [newGroup('', [newIngredient()])];
-      initialJson.current = JSON.stringify(d);
+      if (d && d.steps.length === 0) d.steps = [newStep()];
+      // An imported draft is unsaved work: leaving should ask, so the baseline is a blank recipe.
+      initialJson.current = imported ? '' : JSON.stringify(d);
       setDraft(d);
     })();
     return () => {
       alive = false;
     };
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, location.key]);
 
   if (draft === undefined || !categories || !settings || !recipes) return <Loading />;
   if (draft === null) {
@@ -112,6 +119,12 @@ export default function RecipeEdit() {
 
   const total = totalMinutes(draft);
   const units = settings.units;
+  const suggestion = draft.categoryId ? null : suggestCategory(draft, categories);
+  const suggestedCat = suggestion && categories.find((c) => c.id === suggestion.categoryId);
+  const autoCat =
+    imported?.autoCategory && imported.autoCategory.categoryId === draft.categoryId
+      ? categories.find((c) => c.id === imported.autoCategory!.categoryId)
+      : null;
 
   return (
     <Page title={id ? 'עריכת מתכון' : 'מתכון חדש'}>
@@ -122,6 +135,25 @@ export default function RecipeEdit() {
             <option key={u} value={u} />
           ))}
         </datalist>
+
+        {imported ? (
+          <div className="notice" role="status">
+            <b>המתכון פוענח מטקסט.</b> בדקו את הפרטים ושמרו.
+            {imported.warnings.length > 0 && (
+              <ul className="warnings">
+                {imported.warnings.map((w) => (
+                  <li key={w}>⚠️ {w}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
+          !id && (
+            <Link to="/import" className="import-link">
+              <Icon name="clipboard" size={16} /> יש לך מתכון מצ׳אט? ייבוא מטקסט
+            </Link>
+          )
+        )}
 
         {/* ----- basics ----- */}
         <section className="form-section">
@@ -140,9 +172,11 @@ export default function RecipeEdit() {
             {error && <span className="error">{error}</span>}
           </label>
 
-          <label className="field">
-            <span className="field-label">קטגוריה</span>
-            <select value={draft.categoryId ?? ''} onChange={(e) => update({ categoryId: e.target.value || null })}>
+          <div className="field">
+            <span className="field-label" id="category-label">
+              קטגוריה
+            </span>
+            <select aria-labelledby="category-label" value={draft.categoryId ?? ''} onChange={(e) => update({ categoryId: e.target.value || null })}>
               <option value="">ללא קטגוריה</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -150,7 +184,16 @@ export default function RecipeEdit() {
                 </option>
               ))}
             </select>
-          </label>
+            {suggestedCat && (
+              <span className="suggestion">
+                <button type="button" className="chip-btn suggest" onClick={() => update({ categoryId: suggestedCat.id })}>
+                  💡 הצעה: {suggestedCat.icon} {suggestedCat.name}
+                </button>
+                <span className="hint">לפי: {suggestion!.matched.join(', ')}</span>
+              </span>
+            )}
+            {autoCat && <span className="hint">נבחרה אוטומטית לפי: {imported!.autoCategory!.matched.join(', ')}</span>}
+          </div>
 
           <TagInput
             value={draft.tags}

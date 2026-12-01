@@ -21,6 +21,12 @@ export default defineConfig({
         scope: '.',
         display: 'standalone',
         orientation: 'portrait',
+        // Lets Android share text from a chat app straight into the import screen.
+        share_target: {
+          action: './',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         background_color: '#171311',
         theme_color: '#171311',
         icons: [
