@@ -49,7 +49,7 @@ test('create a recipe with a step timer, temperature and burners, then find it',
   await step.getByRole('button', { name: /טמפרטורה/ }).click();
   await step.getByRole('spinbutton', { name: /טמפרטורה/ }).fill('250');
   await step.getByRole('button', { name: /מצב מבערים/ }).click();
-  for (let i = 0; i < 3; i++) await step.getByRole('button', { name: /מבער שמאל/ }).click();
+  for (let i = 0; i < 5; i++) await step.getByRole('button', { name: /מבער שמאל/ }).click();
   await expect(step.getByRole('button', { name: 'מבער שמאל: גבוה' })).toBeVisible();
 
   await page.getByRole('button', { name: 'שמירה' }).click();

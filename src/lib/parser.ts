@@ -24,13 +24,20 @@ export function parseTemperature(input: string): number | null {
 
 const LEVELS: [RegExp, BurnerLevel][] = [
   [/^(כבוי|כבויה|סגור|off|0)$/, 'off'],
+  // In-between knob positions, either order: "נמוך-בינוני", "בינוני נמוך", "medium-low".
+  [/^((נמוך|נמוכה)-(בינוני|בינונית)|(בינוני|בינונית)-(נמוך|נמוכה)|low-med(ium)?|med(ium)?-low)$/, 'low-medium'],
+  [/^((בינוני|בינונית)-(גבוה|גבוהה)|(גבוה|גבוהה)-(בינוני|בינונית)|med(ium)?-high|high-med(ium)?)$/, 'medium-high'],
   [/^(נמוך|נמוכה|low|min)$/, 'low'],
   [/^(בינוני|בינונית|medium|med)$/, 'medium'],
   [/^(גבוה|גבוהה|high|max|מקסימום|מקס)$/, 'high'],
 ];
 
 export function parseBurnerLevel(word: string): BurnerLevel | null {
-  const w = word.trim().toLowerCase().replace(/[.!]$/, '');
+  const w = word
+    .trim()
+    .toLowerCase()
+    .replace(/[.!]$/, '')
+    .replace(/\s*[-–־/]\s*|\s+/g, '-');
   return LEVELS.find(([re]) => re.test(w))?.[1] ?? null;
 }
 
@@ -40,6 +47,8 @@ const POSITIONS: [RegExp, number][] = [
   [/^(ימין|ימני|הימני|right)$/, 2],
 ];
 
+const ALL_RE = /^(הכל|הכול|כולם|כל המבערים|all)$/;
+
 /** "שמאל=נמוך, אמצע=כבוי, ימין=כבוי" → ['low','off','off']. Unmentioned burners are off. */
 export function parseBurners(input: string, count = 3): BurnerLevel[] | null {
   const result: BurnerLevel[] = Array(count).fill('off');
@@ -47,12 +56,24 @@ export function parseBurners(input: string, count = 3): BurnerLevel[] | null {
   for (const part of unifyQuotes(input).split(/[,،;|]/)) {
     const p = part.trim().toLowerCase();
     if (!p) continue;
-    const m = p.match(/^(.+?)\s*[=:–-]\s*(.+)$/) ?? p.match(/^(.+)\s+(\S+)$/);
-    if (!m) continue;
-    const name = m[1].replace(/^(מבער|burner)\s*/, '').trim();
-    const level = parseBurnerLevel(m[2]);
+    // "שמאל=נמוך-בינוני", "שמאל: גבוה", "שמאל נמוך-בינוני", "שמאל בינוני גבוה": try the splits until
+    // one gives a burner name and a level (the level itself may contain a hyphen or a space).
+    const splits = [/^(.+?)\s*[=:]\s*(.+)$/, /^(.+?)\s*[–-]\s*(.+)$/, /^(\S+(?:\s+\S+)?)\s+(\S+(?:[\s-]+\S+)?)$/, /^(.+)\s+(\S+)$/];
+    let name = '';
+    let level: BurnerLevel | null = null;
+    for (const re of splits) {
+      const m = p.match(re);
+      if (!m) continue;
+      const n = m[1].replace(/^(מבער|burner)\s*/, '').trim();
+      const l = parseBurnerLevel(m[2]);
+      if (l && (ALL_RE.test(n) || POSITIONS.some(([pr]) => pr.test(n)))) {
+        name = n;
+        level = l;
+        break;
+      }
+    }
     if (!level) continue;
-    if (/^(הכל|הכול|כולם|כל המבערים|all)$/.test(name)) {
+    if (ALL_RE.test(name)) {
       result.fill(level);
       any = true;
       continue;
@@ -517,7 +538,7 @@ ${IMPORT_TEMPLATE}
 - קטגוריה אחת מתוך: מעשנה, גריל, מחבת, תנור, רטבים ומרינדות, פיצה ובצקים, תוספות, קינוחים, אחר.
 - ציוד: מעשנה / גריל גז / מחבת / תנור / סיר / אחר.
 - טמפרטורות במעלות צלזיוס.
-- מבערים (גריל גז עם 3 מבערים): שמאל/אמצע/ימין = כבוי/נמוך/בינוני/גבוה.
+- מבערים (גריל גז עם 3 מבערים): שמאל/אמצע/ימין = כבוי/נמוך/נמוך-בינוני/בינוני/בינוני-גבוה/גבוה.
 - בכל שלב אפשר להוסיף [טיימר: ...], [טמפרטורה: ...], [מבערים: ...].
 - מצרכים: כמות, יחידה, שם. הערה אחרי פסיק. אפשר לחלק לקבוצות עם ###.`;
 

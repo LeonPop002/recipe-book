@@ -15,7 +15,9 @@
   --star: #f59e0b;
   --fav: #e11d48;
   --flame-low: #3b82f6;
+  --flame-low-medium: #eab308;
   --flame-medium: #f97316;
+  --flame-medium-high: #ef4a24;
   --flame-high: #dc2626;
   --burner-off: #a8a29e;
   --radius: 14px;
@@ -990,6 +992,14 @@ button.burner {
   fill: var(--flame-low);
 }
 
+.lvl-low-medium .flames {
+  fill: var(--flame-low-medium);
+}
+
+.lvl-medium-high .flames {
+  fill: var(--flame-medium-high);
+}
+
 .lvl-medium .flames {
   fill: var(--flame-medium);
 }
@@ -1000,6 +1010,15 @@ button.burner {
 
 .lvl-low {
   border-color: color-mix(in srgb, var(--flame-low) 45%, var(--border));
+}
+
+.lvl-low-medium {
+  border-color: color-mix(in srgb, var(--flame-low-medium) 45%, var(--border));
+}
+
+.lvl-medium-high {
+  border-color: color-mix(in srgb, var(--flame-medium-high) 45%, var(--border));
+  background: color-mix(in srgb, var(--flame-medium-high) 4%, var(--surface));
 }
 
 .lvl-medium {

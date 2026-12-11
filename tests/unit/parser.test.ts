@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATEGORIES } from '../../src/db/seed';
 import {
+  AI_PROMPT,
   IMPORT_TEMPLATE,
+  parseBurnerLevel,
   parseBurners,
   parseEquipment,
   parseIngredientLine,
@@ -58,6 +60,34 @@ describe('parseTemperature', () => {
 
   it('returns null without a number', () => {
     expect(parseTemperature('חם')).toBeNull();
+  });
+});
+
+describe('in-between burner levels', () => {
+  it.each([
+    ['נמוך-בינוני', 'low-medium'],
+    ['נמוך בינוני', 'low-medium'],
+    ['בינוני־נמוך', 'low-medium'],
+    ['נמוכה - בינונית', 'low-medium'],
+    ['medium-low', 'low-medium'],
+    ['low/med', 'low-medium'],
+    ['בינוני-גבוה', 'medium-high'],
+    ['גבוה–בינוני', 'medium-high'],
+    ['medium high', 'medium-high'],
+    ['בינוני', 'medium'],
+    ['נמוך-גבוה', null],
+  ])('%s → %s', (word, level) => expect(parseBurnerLevel(word)).toBe(level));
+
+  it('in a burners line, with any separator', () => {
+    expect(parseBurners('שמאל=נמוך-בינוני, אמצע=כבוי, ימין=בינוני-גבוה')).toEqual(['low-medium', 'off', 'medium-high']);
+    expect(parseBurners('שמאל: בינוני גבוה, ימין נמוך-בינוני')).toEqual(['medium-high', 'off', 'low-medium']);
+    expect(parseBurners('מבער שמאל בינוני-גבוה')).toEqual(['medium-high', 'off', 'off']);
+    expect(parseBurners('הכל=נמוך בינוני')).toEqual(['low-medium', 'low-medium', 'low-medium']);
+    expect(parseBurners('left=medium-high, right=low')).toEqual(['medium-high', 'off', 'low']);
+  });
+
+  it('the AI prompt lists all six levels', () => {
+    expect(AI_PROMPT).toContain('כבוי/נמוך/נמוך-בינוני/בינוני/בינוני-גבוה/גבוה');
   });
 });
 

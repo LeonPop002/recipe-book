@@ -1,7 +1,7 @@
 import { BURNER_LABELS, BURNER_LEVELS, DEFAULT_BURNER_NAMES } from '../lib/constants';
 import type { BurnerLevel } from '../lib/types';
 
-const FLAME_SCALE: Record<BurnerLevel, number> = { off: 0, low: 0.45, medium: 0.72, high: 1 };
+const FLAME_SCALE: Record<BurnerLevel, number> = { off: 0, low: 0.4, 'low-medium': 0.56, medium: 0.72, 'medium-high': 0.86, high: 1 };
 
 function tongue(x: number, height: number) {
   const top = 34 - height;
@@ -67,7 +67,7 @@ export function nextBurnerLevel(level: BurnerLevel): BurnerLevel {
   return BURNER_LEVELS[(BURNER_LEVELS.indexOf(level) + 1) % BURNER_LEVELS.length];
 }
 
-/** Editable burners: tap a burner to cycle כבוי → נמוך → בינוני → גבוה. */
+/** Editable burners: tap a burner to cycle כבוי → נמוך → נמוך-בינוני → בינוני → בינוני-גבוה → גבוה. */
 export function BurnerEditor({ value, onChange, label = 'מצב מבערים' }: { value: BurnerLevel[] | null; onChange: (v: BurnerLevel[] | null) => void; label?: string }) {
   if (!value) {
     return (

@@ -11,12 +11,15 @@ export const EQUIPMENT: { id: EquipmentId; label: string; icon: string }[] = [
 
 export const equipmentLabel = (id: EquipmentId) => EQUIPMENT.find((e) => e.id === id)?.label ?? id;
 
-export const BURNER_LEVELS: BurnerLevel[] = ['off', 'low', 'medium', 'high'];
+/** Tapping a burner cycles through these, in this order. */
+export const BURNER_LEVELS: BurnerLevel[] = ['off', 'low', 'low-medium', 'medium', 'medium-high', 'high'];
 
 export const BURNER_LABELS: Record<BurnerLevel, string> = {
   off: 'כבוי',
   low: 'נמוך',
+  'low-medium': 'נמוך-בינוני',
   medium: 'בינוני',
+  'medium-high': 'בינוני-גבוה',
   high: 'גבוה',
 };
 

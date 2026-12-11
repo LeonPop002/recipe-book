@@ -1,5 +1,6 @@
 export type EquipmentId = 'smoker' | 'gas-grill' | 'pan' | 'oven' | 'pot' | 'other';
-export type BurnerLevel = 'off' | 'low' | 'medium' | 'high';
+/** Gas knob position, coolest to hottest. */
+export type BurnerLevel = 'off' | 'low' | 'low-medium' | 'medium' | 'medium-high' | 'high';
 export type SourceType = 'chatgpt' | 'claude' | 'link' | 'other';
 
 export interface Ingredient {

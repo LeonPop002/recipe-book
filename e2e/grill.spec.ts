@@ -33,10 +33,12 @@ test('create a profile, then find it by temperature', async ({ page }) => {
   await expect(page.getByText('צריך לתת שם לפרופיל')).toBeVisible();
 
   await page.getByLabel('שם הפרופיל').fill('כנפיים – עקיף חזק');
-  await page.getByRole('button', { name: 'מבער שמאל: כבוי' }).click(); // → נמוך
-  await page.getByRole('button', { name: 'מבער שמאל: נמוך' }).click(); // → בינוני
-  await page.getByRole('button', { name: 'מבער שמאל: בינוני' }).click(); // → גבוה
+  // Each tap moves one step: כבוי → נמוך → נמוך-בינוני → בינוני → בינוני-גבוה → גבוה.
+  for (const level of ['כבוי', 'נמוך', 'נמוך-בינוני', 'בינוני', 'בינוני-גבוה']) {
+    await page.getByRole('button', { name: `מבער שמאל: ${level}`, exact: true }).click();
+  }
   await page.getByRole('button', { name: 'מבער אמצע: כבוי' }).click(); // → נמוך
+  await page.getByRole('button', { name: 'מבער אמצע: נמוך', exact: true }).click(); // → נמוך-בינוני
   await page.getByLabel('טמפרטורה שנמדדה').fill('210');
   await page.getByRole('radio', { name: 'מדחום על הרשת' }).click();
   await page.getByRole('radio', { name: 'עקיף' }).click();
@@ -46,7 +48,7 @@ test('create a profile, then find it by temperature', async ({ page }) => {
 
   await expect(page.getByRole('heading', { level: 1, name: 'כנפיים – עקיף חזק' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'מבער שמאל: גבוה' })).toBeVisible();
-  await expect(page.getByRole('img', { name: 'מבער אמצע: נמוך' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'מבער אמצע: נמוך-בינוני' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'מבער ימין: כבוי' })).toBeVisible();
   await expect(page.getByText('210°C')).toBeVisible();
   await expect(page.getByText('לפי מדחום על הרשת')).toBeVisible();
